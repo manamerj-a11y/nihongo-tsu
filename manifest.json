@@ -1,0 +1,16 @@
+{
+  "name": "日語通 — 離線日文翻譯",
+  "short_name": "日語通",
+  "description": "離線中日翻譯、旅遊常用句、五十音。加入主畫面後無需網路即可使用。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#312e81",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

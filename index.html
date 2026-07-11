@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="description" content="離線中日翻譯・旅遊常用句・五十音，加入主畫面即可離線使用" />
+  <title>日語通 — 離線日文翻譯</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="日語通" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4338ca;
+      --primary-soft: #e0e7ff;
+      --accent: #f43f5e;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #818cf8;
+        --primary-soft: #312e81;
+        --border: #334155;
+      }
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Hiragino Sans",
+        "Noto Sans TC", "Noto Sans JP", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: calc(env(safe-area-inset-top) + 14px) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header h1 span { color: var(--accent); }
+    .badge {
+      font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .badge.online { background: #dcfce7; color: #166534; }
+    .badge.offline { background: var(--primary-soft); color: var(--primary); }
+
+    main { flex: 1; overflow-y: auto; padding: 0 16px 90px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    /* 翻譯 */
+    .input-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; margin-bottom: 12px;
+    }
+    textarea {
+      width: 100%; border: none; outline: none; resize: none; background: transparent;
+      font-size: 1.1rem; color: var(--text); min-height: 84px; font-family: inherit;
+    }
+    .input-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-primary {
+      flex: 1; background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; font-size: 1rem; cursor: pointer;
+    }
+    .result-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 12px;
+    }
+    .result-main { font-size: 1.5rem; font-weight: 700; line-height: 1.5; word-break: break-all; }
+    .result-sub { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+    .result-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .action-btn {
+      background: var(--primary-soft); color: var(--primary); border: none; border-radius: 999px;
+      padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .breakdown {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 12px;
+    }
+    .breakdown-title { font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+    .breakdown-row {
+      display: flex; align-items: baseline; gap: 8px; padding: 7px 0;
+      border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .breakdown-row:first-of-type { border-top: none; }
+    .breakdown-row.miss { opacity: 0.55; }
+    .bd-src { font-weight: 700; }
+    .bd-arrow { color: var(--muted); }
+    .bd-dst { color: var(--primary); font-weight: 700; font-size: 1.05rem; }
+    .bd-note { color: var(--muted); font-size: 0.8rem; }
+    .hint {
+      background: var(--primary-soft); color: var(--primary); border-radius: 10px;
+      padding: 12px; font-size: 0.88rem; line-height: 1.6; margin-bottom: 12px;
+    }
+
+    /* 常用句 */
+    .search-input {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1rem; margin-bottom: 10px; outline: none;
+    }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch; }
+    .cat-btn {
+      flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .phrase-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .phrase-zh { font-size: 0.92rem; color: var(--muted); }
+    .phrase-ja { font-size: 1.25rem; font-weight: 700; margin-top: 4px; line-height: 1.5; }
+    .phrase-romaji { color: var(--accent); font-size: 0.85rem; margin-top: 2px; }
+
+    /* 五十音 */
+    .kana-toggle { display: flex; gap: 8px; margin-bottom: 12px; }
+    .kana-toggle button {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    }
+    .kana-toggle button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    #kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .kana-cell {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 4px; text-align: center; cursor: pointer;
+    }
+    .kana-cell.empty { background: transparent; border: none; cursor: default; }
+    .kana-char { font-size: 1.3rem; font-weight: 700; }
+    .kana-romaji { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .kana-sep {
+      grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 0.8rem;
+      font-weight: 700; padding: 10px 0 4px;
+    }
+
+    /* 掃描 */
+    .scan-pick-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .scan-pick {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--primary); color: #fff; border-radius: 10px; padding: 14px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .scan-pick.ghost { background: var(--card); color: var(--primary); border: 1px solid var(--border); }
+    .scan-status { font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
+    .scan-track { height: 6px; background: var(--primary-soft); border-radius: 999px; overflow: hidden; }
+    .scan-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+    .scan-canvas {
+      width: 100%; height: auto; border-radius: var(--radius);
+      border: 1px solid var(--border); margin-top: 10px;
+    }
+    .scan-textarea {
+      width: 100%; min-height: 72px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 1rem; font-family: inherit; resize: vertical; outline: none; margin-bottom: 10px;
+    }
+
+    /* 收藏 */
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 10px; }
+    .section-head h2 { font-size: 1rem; }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 0.85rem; cursor: pointer; }
+
+    /* 底部分頁列 */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; max-width: 640px; margin: 0 auto;
+      display: flex; background: var(--card); border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tab-btn {
+      flex: 1; background: none; border: none; padding: 10px 0 8px; cursor: pointer;
+      color: var(--muted); font-size: 0.72rem; font-weight: 600; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .tab-btn .ico { font-size: 1.35rem; }
+    .tab-btn.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>日語通 <span>訳</span></h1>
+    <span id="net-badge" class="badge offline">…</span>
+  </header>
+
+  <main>
+    <!-- 翻譯 -->
+    <section id="tab-trans" class="tab-page active">
+      <div class="input-wrap">
+        <textarea id="trans-input" placeholder="輸入中文或日文…&#10;例：車站在哪裡 / ありがとう" autocomplete="off"></textarea>
+        <div class="input-actions">
+          <button id="trans-btn" class="btn-primary">翻譯</button>
+          <button id="clear-btn" class="btn-ghost">清除</button>
+        </div>
+      </div>
+      <div id="trans-result"></div>
+      <div class="hint">
+        📴 本 App 完全離線運作：內建旅遊詞典與常用句庫，自動偵測中文／日文方向，
+        並提供假名、羅馬拼音與逐詞對照。日語發音使用手機內建語音（部分機型需先下載日文語音包）。
+      </div>
+    </section>
+
+    <!-- 掃描翻譯 -->
+    <section id="tab-scan" class="tab-page">
+      <div class="kana-toggle">
+        <button class="scan-lang-btn active" data-lang="jpn">日文照片 → 中文</button>
+        <button class="scan-lang-btn" data-lang="chi_tra">中文照片 → 日文</button>
+      </div>
+      <div class="scan-pick-row">
+        <label class="scan-pick" for="scan-camera">📷 拍照</label>
+        <label class="scan-pick ghost" for="scan-file">🖼 從相簿選擇</label>
+      </div>
+      <input id="scan-camera" type="file" accept="image/*" capture="environment" hidden />
+      <input id="scan-file" type="file" accept="image/*" hidden />
+      <div id="scan-progress" style="display:none">
+        <div id="scan-status" class="scan-status"></div>
+        <div class="scan-track"><div id="scan-bar" class="scan-fill"></div></div>
+      </div>
+      <div id="scan-preview"></div>
+      <div id="scan-text-wrap" style="display:none">
+        <div class="breakdown-title" style="margin:12px 0 6px">辨識結果（可修改，修改後自動重新翻譯）</div>
+        <textarea id="scan-text" class="scan-textarea"></textarea>
+      </div>
+      <div id="scan-result"></div>
+      <div class="hint">
+        📷 拍下菜單、招牌、車站告示等印刷文字即可離線辨識並翻譯。
+        第一次使用會載入辨識模型（數 MB，之後完全離線）。清晰、正對、光線充足的照片效果最好；手寫字辨識率較低。
+      </div>
+    </section>
+
+    <!-- 常用句 -->
+    <section id="tab-phrase" class="tab-page">
+      <input id="phrase-search" class="search-input" placeholder="搜尋常用句（中文／日文／羅馬字）" />
+      <div id="cat-bar" class="cat-bar"></div>
+      <div id="phrase-list"></div>
+    </section>
+
+    <!-- 五十音 -->
+    <section id="tab-kana" class="tab-page">
+      <div class="kana-toggle">
+        <button id="kana-hira" class="active">ひらがな 平假名</button>
+        <button id="kana-kata">カタカナ 片假名</button>
+      </div>
+      <div id="kana-grid"></div>
+    </section>
+
+    <!-- 收藏 -->
+    <section id="tab-fav" class="tab-page">
+      <div class="section-head"><h2>⭐ 我的收藏</h2></div>
+      <div id="fav-list"></div>
+      <div class="section-head">
+        <h2>🕘 翻譯紀錄</h2>
+        <button id="hist-clear" class="link-btn">清除紀錄</button>
+      </div>
+      <div id="hist-list"></div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="tab-btn active" data-tab="tab-trans"><span class="ico">🈯</span>翻譯</button>
+    <button class="tab-btn" data-tab="tab-scan"><span class="ico">📷</span>掃描</button>
+    <button class="tab-btn" data-tab="tab-phrase"><span class="ico">💬</span>常用句</button>
+    <button class="tab-btn" data-tab="tab-kana"><span class="ico">🔤</span>五十音</button>
+    <button class="tab-btn" data-tab="tab-fav"><span class="ico">⭐</span>收藏</button>
+  </nav>
+
+  <script src="./vendor/tesseract.min.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
