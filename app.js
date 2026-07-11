@@ -15,13 +15,15 @@ for (const p of PHRASES) {
   if (zhKey && !zhMap.has(zhKey)) zhMap.set(zhKey, entry);
   if (!jaMap.has(p.ja)) jaMap.set(p.ja, { ...entry, zhDisplay: p.zh });
 }
+// 數字的假名讀音（に、ご、せん…）太短，會污染日→中斷詞，只索引漢字
+const NUM_KANJI = new Set(["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "万"]);
 for (const w of DICT) {
   for (const z of w.zh) {
     const key = normalizeZh(z);
     if (!zhMap.has(key)) zhMap.set(key, w);
   }
   if (!jaMap.has(w.ja)) jaMap.set(w.ja, w);
-  if (w.kana && !jaMap.has(w.kana)) jaMap.set(w.kana, w);
+  if (w.kana && !NUM_KANJI.has(w.ja) && !jaMap.has(w.kana)) jaMap.set(w.kana, w);
 }
 const zhMaxLen = Math.max(...[...zhMap.keys()].map((k) => k.length));
 const jaMaxLen = Math.max(...[...jaMap.keys()].map((k) => k.length));
@@ -467,7 +469,7 @@ function fileToCanvas(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const MAX = 1600; // 降低解析度以加快辨識
+      const MAX = 1600; // 降低解析度以加快辨識（實測放大小圖反而降低準確率）
       const scale = Math.min(1, MAX / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * scale);

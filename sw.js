@@ -1,5 +1,5 @@
 /* Service Worker：快取優先，讓 App（含 OCR 引擎與模型）完全離線可用 */
-const CACHE = "nihongo-tsu-v2";
+const CACHE = "nihongo-tsu-v3";
 const ASSETS = [
   "./",
   "./index.html",
